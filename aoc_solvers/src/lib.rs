@@ -7,6 +7,7 @@ mod y2022;
 mod y2023;
 mod y2024;
 mod y2025;
+mod y2026;
 
 pub fn solve(
     day: u8,
@@ -18,6 +19,7 @@ pub fn solve(
         2023 => y2023::solve(day, run_config),
         2024 => y2024::solve(day, run_config),
         2025 => y2025::solve(day, run_config),
+        2026 => y2026::solve(day, run_config),
         _ => None,
     }
 }

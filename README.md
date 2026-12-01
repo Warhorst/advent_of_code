@@ -98,6 +98,9 @@ In rare cases, I needed external help to solve a puzzle. I credit the source in 
 - [12](https://adventofcode.com/2025/day/12) ([Code](./aoc_solvers/src/y2025/d12.rs)): Place a set of shapes in a given area
   - [Packing Problems](#packing-problems)
 
+## 2026 Puzzle Solutions
+- [1](https://adventofcode.com/2026/day/1) ([Code](./aoc_solvers/src/y2026/d1.rs)): List operations
+
 ## Problems and Techniques Explained
 ### Complex Input Parsing
 The solution involves parsing a rather complex text input, like an ASCII drawing of some scene or plan. 
