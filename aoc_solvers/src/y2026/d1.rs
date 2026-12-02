@@ -1,7 +1,6 @@
-use std::collections::HashMap;
-
 use helpers::prelude::*;
 use itertools::Itertools;
+use std::collections::HashMap;
 
 pub fn solve_a(input: &str) -> usize {
     let mut id_amount_map = HashMap::<usize, usize>::new();
