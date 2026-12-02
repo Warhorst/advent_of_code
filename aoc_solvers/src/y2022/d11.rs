@@ -22,7 +22,7 @@ pub fn solve_a(input: &str) -> usize {
         }
     }
 
-    monkeys.sort_by(|m0, m1| m1.inspections.cmp(&m0.inspections));
+    monkeys.sort_by_key(|m0| std::cmp::Reverse(m0.inspections));
 
     monkeys[0].inspections * monkeys[1].inspections
 }
@@ -77,7 +77,7 @@ pub fn solve_b(input: &str) -> u128 {
         }
     }
 
-    monkeys.sort_by(|m0, m1| m1.inspections.cmp(&m0.inspections));
+    monkeys.sort_by_key(|m0| std::cmp::Reverse(m0.inspections));
 
     monkeys[0].inspections as u128 * monkeys[1].inspections as u128
 }

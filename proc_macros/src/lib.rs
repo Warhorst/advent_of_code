@@ -1,4 +1,5 @@
 mod from_regex;
+mod run_year;
 mod tile;
 
 // todo cool idea: create a memoize macro which transforms a function into a memoized version (and maybe apply this macro on 2024 d11)
@@ -13,7 +14,7 @@ use proc_macro::TokenStream;
 ///
 /// ```
 /// use proc_macros::tile;
-/// 
+///
 /// #[tile]
 /// enum ChessPiece {
 ///     #[t('K')]
@@ -25,7 +26,10 @@ use proc_macro::TokenStream;
 /// }
 /// ```
 #[proc_macro_attribute]
-pub fn tile(_attributes: TokenStream, item: TokenStream) -> TokenStream {
+pub fn tile(
+    _attributes: TokenStream,
+    item: TokenStream,
+) -> TokenStream {
     tile::create(item)
 }
 
@@ -74,6 +78,16 @@ pub fn tile(_attributes: TokenStream, item: TokenStream) -> TokenStream {
 ///
 /// Important: The regex structs are generated as static LazyLock instances, which means they are initialized only once.
 #[proc_macro_attribute]
-pub fn from_regex(_attr: TokenStream, input: TokenStream) -> TokenStream {
+pub fn from_regex(
+    _attr: TokenStream,
+    input: TokenStream,
+) -> TokenStream {
     from_regex::create(input)
+}
+
+// TODO I am unsure if this is a bit too "magical". I use it in 2026 for now and see how I feel about it
+/// Generate the code required for a year mod.rs file.
+#[proc_macro]
+pub fn run_year(input: TokenStream) -> TokenStream {
+    run_year::create(input)
 }
