@@ -100,6 +100,7 @@ In rare cases, I needed external help to solve a puzzle. I credit the source in 
 
 ## 2026 Puzzle Solutions
 - [1](https://adventofcode.com/2026/day/1) ([Code](./aoc_solvers/src/y2026/d1.rs)): List operations
+- [2](https://adventofcode.com/2026/day/2) ([Code](./aoc_solvers/src/y2026/d2.rs)): String parsing and sorting
 
 ## Problems and Techniques Explained
 ### Complex Input Parsing
