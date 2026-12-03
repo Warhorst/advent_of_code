@@ -1,5 +1,4 @@
 mod from_regex;
-mod run_year;
 mod tile;
 
 // todo cool idea: create a memoize macro which transforms a function into a memoized version (and maybe apply this macro on 2024 d11)
@@ -83,11 +82,4 @@ pub fn from_regex(
     input: TokenStream,
 ) -> TokenStream {
     from_regex::create(input)
-}
-
-// TODO I am unsure if this is a bit too "magical". I use it in 2026 for now and see how I feel about it
-/// Generate the code required for a year mod.rs file.
-#[proc_macro]
-pub fn run_year(input: TokenStream) -> TokenStream {
-    run_year::create(input)
 }
