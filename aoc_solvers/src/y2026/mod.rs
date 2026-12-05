@@ -3,6 +3,7 @@ use crate::{Input, PuzzleOutput, PuzzleResult, RunConfig};
 mod d1;
 mod d2;
 mod d3;
+mod d4;
 
 pub(super) fn solve(
     day: u8,
@@ -12,6 +13,7 @@ pub(super) fn solve(
         1 => super::solve_puzzle(run_config, input(day), d1::solve_a, d1::solve_b),
         2 => super::solve_puzzle(run_config, input(day), d2::solve_a, d2::solve_b),
         3 => super::solve_puzzle(run_config, input(day), d3::solve_a, d3::solve_b),
+        4 => super::solve_puzzle(run_config, input(day), d4::solve_a, d4::solve_b),
         _ => return None,
     })
 }

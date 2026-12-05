@@ -103,6 +103,8 @@ In rare cases, I needed external help to solve a puzzle. I credit the source in 
 - [2](https://adventofcode.com/2026/day/2) ([Code](./aoc_solvers/src/y2026/d2.rs)): String parsing and sorting
 - [3](https://adventofcode.com/2026/day/3) ([Code](./aoc_solvers/src/y2026/d3.rs)): Board shape operations
   - [Board](#board)
+- [4](https://adventofcode.com/2026/day/4) ([Code](./aoc_solvers/src/y2026/d4.rs)): Find patterns in strings
+  - [Permutations](#permutations) (Part A)
 
 ## Problems and Techniques Explained
 ### Complex Input Parsing
@@ -244,6 +246,24 @@ If no heuristic is known, the dijkstra algorithm can be used as well.
 ### Permutations
 The solutions involves finding a specific value or values in a given permutation. The problem is that the permutation
 could contain millions or even billions of values.
+
+Permutations without repetition:
+```rust
+use itertools::*;
+
+let elems = [1, 2, 3];
+
+elems.into_iter().permutations(2);
+
+```
+
+Permutations with repetition (cartesian product):
+```rust
+use itertools::*;
+
+let elems = [1, 2, 3];
+repeat_n(elems.into_iter(), 2).multi_cartesian_product();
+```
 
 General strategies:
 - Don't try them all. The easier puzzles might be solvable by just iterating over all values, but the harder ones require special tricks
