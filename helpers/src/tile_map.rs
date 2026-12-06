@@ -4,6 +4,7 @@ use crate::prelude::*;
 
 use itertools::Itertools;
 
+// TODO Add and fix: #[deprecated(note = "Use pad::Board instead")]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TileMap<T> {
     pub width: usize,
