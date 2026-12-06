@@ -105,6 +105,9 @@ In rare cases, I needed external help to solve a puzzle. I credit the source in 
   - [Board](#board)
 - [4](https://adventofcode.com/2026/day/4) ([Code](./aoc_solvers/src/y2026/d4.rs)): Find patterns in strings
   - [Permutations](#permutations) (Part A)
+- [5](https://adventofcode.com/2026/day/5) ([Code](./aoc_solvers/src/y2026/d5.rs)): State Machine
+  - [Permutations](#permutations) (Part A)
+  - [Graph](#graph) (Part B): View every number as a node in a graph and see what other nodes are reachable from a command, until the graph no longer changes
 
 ## Problems and Techniques Explained
 ### Complex Input Parsing
@@ -247,7 +250,7 @@ If no heuristic is known, the dijkstra algorithm can be used as well.
 The solutions involves finding a specific value or values in a given permutation. The problem is that the permutation
 could contain millions or even billions of values.
 
-Permutations without repetition:
+Permutations without repetition (take 2 elements):
 ```rust
 use itertools::*;
 
@@ -257,7 +260,7 @@ elems.into_iter().permutations(2);
 
 ```
 
-Permutations with repetition (cartesian product):
+Permutations with repetition (cartesian product) (take 2 elements):
 ```rust
 use itertools::*;
 
