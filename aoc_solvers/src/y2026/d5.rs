@@ -28,10 +28,6 @@ pub fn solve_a(input: &str) -> usize {
 }
 
 pub fn solve_b(input: &str) -> usize {
-    // TODO maybe make a graph out of it. I check (beginning at 0) by adding the states that are reachable. From there, I check
-    // again for every command where I end up. If I reach a node I already were, return. If I reach a new node, try all commands
-
-    // TODO does not work, takes forever and somehow uses a lot of RAM
     let commands = input
         .split(" ")
         .map(Command::from_regex)
@@ -43,18 +39,6 @@ pub fn solve_b(input: &str) -> usize {
     process_commands(input, &commands, &mut graph);
 
     graph.values().collect::<HashSet<_>>().into_iter().sum()
-
-    // (1..=7)
-    //     .flat_map(|num_perm| repeat_n(commands.iter(), num_perm).multi_cartesian_product())
-    //     .par_bridge()
-    //     .map(|comms| {
-    //         let mut input = Input::default();
-    //         comms.iter().for_each(|&&c| input.apply_command(c));
-    //         input.get_num()
-    //     })
-    //     .collect::<HashSet<_>>()
-    //     .into_iter()
-    //     .sum()
 }
 
 fn process_commands(
