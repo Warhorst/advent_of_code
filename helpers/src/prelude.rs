@@ -12,4 +12,5 @@ pub use crate::regex_captures::*;
 pub use crate::run_with_cycle::*;
 pub use crate::string_helpers::*;
 // todo remove and replace with the Board from pad. This way, I could remove the itertools dependency
+pub use crate::numbers::*;
 pub use crate::tile_map::*;

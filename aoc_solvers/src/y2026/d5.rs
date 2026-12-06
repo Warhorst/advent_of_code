@@ -1,8 +1,8 @@
+use helpers::prelude::*;
 use itertools::{Itertools, repeat_n};
 use proc_macros::from_regex;
 use std::{
     collections::{HashMap, HashSet, hash_map::Entry},
-    iter::successors,
     ops::{Deref, DerefMut},
 };
 
@@ -201,23 +201,4 @@ enum Command {
     Oct,
     #[reg(r#"\[bksp\]"#)]
     Backsp,
-}
-
-// TODO move to helpers
-fn digits(n: usize) -> impl Iterator<Item = usize> {
-    let start = 10usize.pow(n.checked_ilog10().unwrap_or(0));
-    successors(Some(start), |&t| (t >= 10).then_some(t / 10)).map(move |t| (n / t) % 10)
-}
-
-fn to_oct(mut n: usize) -> usize {
-    let mut res = 0;
-    let mut i = 1;
-
-    while n > 0 {
-        res += (n % 8) * i;
-        n /= 8;
-        i *= 10;
-    }
-
-    res
 }
