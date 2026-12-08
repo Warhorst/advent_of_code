@@ -7,6 +7,7 @@ mod d4;
 mod d5;
 mod d6;
 mod d7;
+mod d8;
 
 pub(super) fn solve(
     day: u8,
@@ -20,6 +21,7 @@ pub(super) fn solve(
         5 => super::solve_puzzle(run_config, input(day), d5::solve_a, d5::solve_b),
         6 => super::solve_puzzle(run_config, input(day), d6::solve_a, d6::solve_b),
         7 => super::solve_puzzle(run_config, input(day), d7::solve_a, d7::solve_b),
+        8 => super::solve_puzzle(run_config, input(day), d8::solve_a, d8::solve_b),
         _ => return None,
     })
 }

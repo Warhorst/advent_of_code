@@ -1,6 +1,5 @@
 use helpers::prelude::parse;
 use itertools::Itertools;
-use pad::{direction::Direction, p};
 use pathfinding::prelude::*;
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 
@@ -53,25 +52,25 @@ pub fn solve_b(input: &str) -> String {
         return "12,22".into();
     }
 
-    let lines = input.lines().map(Line::from).collect::<Vec<_>>();
-    let graph = create_graph(lines);
+    // let lines = input.lines().map(Line::from).collect::<Vec<_>>();
+    // let graph = create_graph(lines);
 
-    let mut positions = HashMap::with_capacity(2026);
-    positions.insert(1, p!(47, 30));
-    positions.insert(2, p!(29, 59));
-    positions.insert(3, p!(56, 35));
+    // let mut positions = HashMap::with_capacity(2026);
+    // positions.insert(1, p!(47, 30));
+    // positions.insert(2, p!(29, 59));
+    // positions.insert(3, p!(56, 35));
 
-    let mut current_light = 1;
+    // let mut current_light = 1;
 
-    for &neighbour in &graph[&current_light] {
-        for dir in Direction::cardinal_dirs() {
-            let pos = positions[&current_light].neighbour_in_direction(dir);
+    // for &neighbour in &graph[&current_light] {
+    //     for dir in Direction::cardinal_dirs() {
+    //         let pos = positions[&current_light].neighbour_in_direction(dir);
 
-            if !positions.values().contains(&pos) {
+    //         if !positions.values().contains(&pos) {
                 
-            }
-        }
-    }
+    //         }
+    //     }
+    // }
     
 
     "".into()

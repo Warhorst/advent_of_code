@@ -15,6 +15,8 @@ pub fn solve_a(input: &str) -> String {
 }
 
 pub fn solve_b(input: &str) -> String {
+    // TODO possibly linear equations. So former years
+
     let instructions = input
         .lines()
         .map(Instruction::from_regex)
