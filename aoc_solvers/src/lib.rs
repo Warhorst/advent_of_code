@@ -25,13 +25,15 @@ pub fn solve(
 }
 
 pub(crate) fn solve_puzzle<
-    A: PuzzleOutput,
-    B: PuzzleOutput,
-    AS: Fn(&str) -> A,
-    BS: Fn(&str) -> B,
+    IA,
+    IB,
+    AO: PuzzleOutput,
+    BO: PuzzleOutput,
+    AS: Solver<IA, AO>,
+    BS: Solver<IB, BO>,
 >(
     run_config: RunConfig,
-    input: Input<A, B>,
+    input: Input<AO, BO>,
     a_solver: AS,
     b_solver: BS,
 ) -> PuzzleResult {
@@ -39,7 +41,7 @@ pub(crate) fn solve_puzzle<
         Some(match input.example_a {
             None => ExampleResult::DoesNotExist,
             Some((text, expectation)) => {
-                let result = a_solver(&text);
+                let result = a_solver.solve(&text, true);
 
                 if expectation == result {
                     ExampleResult::Works
@@ -59,7 +61,7 @@ pub(crate) fn solve_puzzle<
         Some(match input.example_b {
             None => ExampleResult::DoesNotExist,
             Some((text, expectation)) => {
-                let result = b_solver(&text);
+                let result = b_solver.solve(&text, true);
 
                 if expectation == result {
                     ExampleResult::Works
@@ -79,7 +81,7 @@ pub(crate) fn solve_puzzle<
         Some(match &input.puzzle_input {
             None => RealResult::DoesNotExist,
             Some(text) => {
-                let solution_a = a_solver(text);
+                let solution_a = a_solver.solve(text, false);
 
                 match &input.puzzle_solution {
                     Some((expected_a, _)) => {
@@ -104,7 +106,7 @@ pub(crate) fn solve_puzzle<
         Some(match &input.puzzle_input {
             None => RealResult::DoesNotExist,
             Some(text) => {
-                let solution_b = b_solver(text);
+                let solution_b = b_solver.solve(text, false);
 
                 match &input.puzzle_solution {
                     Some((_, expected_b)) => {
@@ -131,6 +133,51 @@ pub(crate) fn solve_puzzle<
         example_b_result: eb_res,
         b_result: b_res,
     }
+}
+
+trait Solver<I, O> {
+    fn solve(
+        &self,
+        input: &str,
+        is_example: bool,
+    ) -> O;
+}
+
+/// Marker for &str inputs
+struct StrM;
+
+impl<F, O> Solver<StrM, O> for F
+where
+    F: Fn(&str) -> O,
+{
+    fn solve(
+        &self,
+        input: &str,
+        _is_example: bool,
+    ) -> O {
+        self(input)
+    }
+}
+
+/// Marker for PuzzleIn inputs
+struct PuzzleInM;
+
+impl<F, O> Solver<PuzzleInM, O> for F
+where
+    F: Fn(PuzzleInput) -> O,
+{
+    fn solve(
+        &self,
+        input: &str,
+        is_example: bool,
+    ) -> O {
+        self(PuzzleInput { text: input, is_example })
+    }
+}
+
+pub(crate) struct PuzzleInput<'a> {
+    pub text: &'a str,
+    pub is_example: bool,
 }
 
 trait PuzzleOutput: Display + PartialEq + FromStr<Err: Debug> {}

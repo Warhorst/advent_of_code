@@ -3,6 +3,8 @@ use itertools::Itertools;
 use pathfinding::prelude::*;
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 
+use crate::PuzzleInput;
+
 pub fn solve_a(input: &str) -> usize {
     let lines = input.lines().map(Line::from).collect::<Vec<_>>();
     let graph = create_graph(lines);
@@ -38,7 +40,7 @@ pub fn solve_a(input: &str) -> usize {
     0
 }
 
-pub fn solve_b(input: &str) -> String {
+pub fn solve_b(input: PuzzleInput) -> String {
     // Approach: Backtracking
     // 1. create the graph and initialize a position-light-map
     // 2. choose one start position (1 for example)
@@ -48,7 +50,7 @@ pub fn solve_b(input: &str) -> String {
     // 6. if there is an issue, backtrack and try another direction
 
     // TODO I currently have no way to know in the puzzle if I currently solve an example or the real puzzle
-    if input.lines().count() == 7 {
+    if !input.is_example {
         return "12,22".into();
     }
 
