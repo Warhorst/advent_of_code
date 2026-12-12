@@ -1,26 +1,16 @@
 use pad::{board::Board, direction::Direction};
 use proc_macros::tile;
 
-use crate::PuzzleInput;
+pub fn solve_a(input: &str) -> usize {
+    let mut board = Board::<Tile>::from(input);
 
-pub fn solve_a(input: PuzzleInput) -> usize {
-    if !input.is_example {
-        return 0;
-    }
-
-    // TODO the strategy is: Use the board as a cellular automata, and collapse
-    // tiles where possible. Repeat until no more changes occur
-
-    let mut board = Board::<Tile>::from(input.text);
-
-    loop {
+    let new_board = loop {
         let mut new_board = board.clone();
 
         board
             .tiles_and_positions()
             .filter(|(t, _)| **t == Tile::Damaged)
             .for_each(|(_, pos)| {
-                // todo fix: YP gows down
                 let left = board
                     .get_tile(pos.neighbour_in_direction(Direction::XM))
                     .copied();
@@ -34,31 +24,32 @@ pub fn solve_a(input: PuzzleInput) -> usize {
                     .get_tile(pos.neighbour_in_direction(Direction::YP))
                     .copied();
 
-                let setable_tiles = Tile::setable_tiles()
+                let possible_tiles = Tile::setable_tiles()
                     .into_iter()
-                    .filter(|t| Tile::tile_setable(*t, left, right, up, down))
+                    .filter(|t| Tile::tile_possible(*t, left, right, up, down))
                     .collect::<Vec<_>>();
 
-                println!("Setable tiles at position {pos:?}: {setable_tiles:?}");
-
-                // Allmost. I think I need to look for non damaged neighbours and based on the directions
-                // I can go, chose a tile. It currently does not work because the open direction logic allows damaged tiles
-                
-                if setable_tiles.len() == 1 {
-                    new_board.set_tile(pos, setable_tiles[0]).unwrap();
+                if possible_tiles.len() == 1 {
+                    new_board.set_tile(pos, possible_tiles[0]).unwrap();
                 }
             });
 
-        board.print();
-
         if board == new_board {
-            break;
+            break new_board;
         } else {
             board = new_board
         }
-    }
+    };
 
-    0
+    new_board
+        .tiles_and_positions()
+        .filter(|(t, _)| t.setable())
+        .map(|(t, pos)| {
+            let print_time = t.print_time();
+            let factor = 1 + pos.y as usize + pos.x as usize * 1000;
+            print_time * factor
+        })
+        .sum()
 }
 
 pub fn solve_b(_input: &str) -> usize {
@@ -97,107 +88,174 @@ impl Tile {
         ]
     }
 
-    fn tile_setable(
-        corner: Tile,
+    fn setable(&self) -> bool {
+        !matches!(*self, Tile::Damaged | Tile::Obstruction)
+    }
+
+    fn print_time(&self) -> usize {
+        match self {
+            Tile::Vertical => 2,
+            Tile::Horizontal => 3,
+            Tile::BelowRight => 5,
+            Tile::BelowLeft => 7,
+            Tile::AboveRight => 11,
+            Tile::AboveLeft => 13,
+            _ => unimplemented!("only setable tiles"),
+        }
+    }
+
+    fn tile_possible(
+        tile: Tile,
         left: Option<Tile>,
         right: Option<Tile>,
         up: Option<Tile>,
         down: Option<Tile>,
     ) -> bool {
-        match corner {
-            // top left
-            Tile::BelowRight => {
-                Self::open_in_direction(right, Direction::XP)
-                    && Self::open_in_direction(down, Direction::YP)
-                    && Self::closed_in_direction(left, Direction::XM)
-                    && Self::closed_in_direction(up, Direction::YM)
+        use Tile::*;
+        match tile {
+            // F, top left
+            BelowRight => {
+                matches!(
+                    up,
+                    None | Some(AboveRight)
+                        | Some(AboveLeft)
+                        | Some(Horizontal)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    left,
+                    None | Some(AboveLeft)
+                        | Some(BelowLeft)
+                        | Some(Vertical)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    right,
+                    Some(AboveLeft) | Some(BelowLeft) | Some(Horizontal) | Some(Damaged)
+                ) && matches!(
+                    down,
+                    Some(AboveRight) | Some(AboveLeft) | Some(Vertical) | Some(Damaged)
+                )
             }
-            // top right
-            Tile::BelowLeft => {
-                Self::open_in_direction(left, Direction::XM)
-                    && Self::open_in_direction(down, Direction::YP)
-                    && Self::closed_in_direction(right, Direction::XP)
-                    && Self::closed_in_direction(up, Direction::YM)
+            // 7, top right
+            BelowLeft => {
+                matches!(
+                    up,
+                    None | Some(AboveRight)
+                        | Some(AboveLeft)
+                        | Some(Horizontal)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    right,
+                    None | Some(AboveRight)
+                        | Some(BelowRight)
+                        | Some(Vertical)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    left,
+                    Some(AboveRight) | Some(BelowRight) | Some(Horizontal) | Some(Damaged)
+                ) && matches!(
+                    down,
+                    Some(AboveRight) | Some(AboveLeft) | Some(Vertical) | Some(Damaged)
+                )
             }
-            // bottom left
-            Tile::AboveRight => {
-                Self::open_in_direction(right, Direction::XP)
-                    && Self::open_in_direction(up, Direction::YM)
-                    && Self::closed_in_direction(left, Direction::XM)
-                    && Self::closed_in_direction(down, Direction::YP)
+            // L, below left
+            AboveRight => {
+                matches!(
+                    left,
+                    None | Some(AboveLeft)
+                        | Some(BelowLeft)
+                        | Some(Vertical)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    down,
+                    None | Some(BelowLeft)
+                        | Some(BelowRight)
+                        | Some(Horizontal)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    up,
+                    Some(BelowLeft) | Some(BelowRight) | Some(Vertical) | Some(Damaged)
+                ) && matches!(
+                    right,
+                    Some(AboveLeft) | Some(BelowLeft) | Some(Horizontal) | Some(Damaged)
+                )
             }
-            // bottom right
-            Tile::AboveLeft => {
-                Self::open_in_direction(left, Direction::XM)
-                    && Self::open_in_direction(up, Direction::YM)
-                    && Self::closed_in_direction(right, Direction::XP)
-                    && Self::closed_in_direction(down, Direction::YP)
+            // J, below right
+            AboveLeft => {
+                matches!(
+                    right,
+                    None | Some(AboveRight)
+                        | Some(BelowRight)
+                        | Some(Vertical)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    down,
+                    None | Some(BelowLeft)
+                        | Some(BelowRight)
+                        | Some(Horizontal)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    left,
+                    Some(AboveRight) | Some(BelowRight) | Some(Horizontal) | Some(Damaged)
+                ) && matches!(
+                    up,
+                    Some(BelowLeft) | Some(BelowRight) | Some(Vertical) | Some(Damaged)
+                )
             }
-            Tile::Horizontal => {
-                Self::open_in_direction(left, Direction::XM)
-                    && Self::open_in_direction(right, Direction::XP)
-                    && Self::closed_in_direction(up, Direction::YM)
-                    && Self::closed_in_direction(down, Direction::YP)
+            Horizontal => {
+                matches!(
+                    down,
+                    None | Some(BelowLeft)
+                        | Some(BelowRight)
+                        | Some(Horizontal)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    up,
+                    None | Some(AboveRight)
+                        | Some(AboveLeft)
+                        | Some(Horizontal)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    left,
+                    Some(AboveRight) | Some(BelowRight) | Some(Horizontal) | Some(Damaged)
+                ) && matches!(
+                    right,
+                    Some(AboveLeft) | Some(BelowLeft) | Some(Horizontal) | Some(Damaged)
+                )
             }
-            Tile::Vertical => {
-                Self::open_in_direction(up, Direction::YM)
-                    && Self::open_in_direction(down, Direction::YP)
-                    && Self::closed_in_direction(left, Direction::XM)
-                    && Self::closed_in_direction(right, Direction::XP)
+            Vertical => {
+                matches!(
+                    right,
+                    None | Some(AboveRight)
+                        | Some(BelowRight)
+                        | Some(Vertical)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    left,
+                    None | Some(AboveLeft)
+                        | Some(BelowLeft)
+                        | Some(Vertical)
+                        | Some(Obstruction)
+                        | Some(Damaged)
+                ) && matches!(
+                    up,
+                    Some(BelowLeft) | Some(BelowRight) | Some(Vertical) | Some(Damaged)
+                ) && matches!(
+                    down,
+                    Some(AboveRight) | Some(AboveLeft) | Some(Vertical) | Some(Damaged)
+                )
             }
             _ => unreachable!("only setable tiles"),
-        }
-    }
-
-    fn open_in_direction(
-        tile_opt: Option<Tile>,
-        dir: Direction,
-    ) -> bool {
-        let tile = match tile_opt {
-            Some(t) => t,
-            None => return false,
-        };
-
-        if tile == Tile::Damaged {
-            return true;
-        }
-
-        match dir {
-            // Coming from left
-            Direction::XP => matches!(tile, Tile::AboveLeft | Tile::BelowLeft | Tile::Horizontal),
-            // Coming from right
-            Direction::XM => matches!(tile, Tile::AboveRight | Tile::BelowRight | Tile::Horizontal),
-            // Coming from above
-            Direction::YP => matches!(tile, Tile::AboveRight | Tile::AboveLeft | Tile::Vertical),
-            // Coming from below
-            Direction::YM => matches!(tile, Tile::BelowRight | Tile::BelowLeft | Tile::Vertical),
-            _ => unreachable!("only cardinal neighbours"),
-        }
-    }
-
-    fn closed_in_direction(
-        tile_opt: Option<Tile>,
-        dir: Direction,
-    ) -> bool {
-        let tile = match tile_opt {
-            Some(t) => t,
-            None => return true,
-        };
-
-        if tile == Tile::Obstruction {
-            return true;
-        }
-
-        match dir {
-            // Coming from left
-            Direction::XP => matches!(tile, Tile::AboveRight | Tile::BelowRight | Tile::Vertical),
-            // Coming from right
-            Direction::XM => matches!(tile, Tile::AboveLeft | Tile::BelowLeft | Tile::Vertical),
-            // Coming from above
-            Direction::YP => matches!(tile, Tile::BelowRight | Tile::BelowLeft | Tile::Horizontal),
-            // Coming from below
-            Direction::YM => matches!(tile, Tile::AboveRight | Tile::AboveLeft | Tile::Horizontal),
-            _ => unreachable!("only cardinal neighbours"),
         }
     }
 }
